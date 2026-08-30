@@ -11,8 +11,8 @@ app = Flask(__name__)
 CORS(app)  # Allow requests from frontend
 
 # Gmail Configuration
-SENDER_EMAIL = "your_email@gmail.com"  # CHANGE THIS
-APP_PASSWORD = "xxxx xxxx xxxx xxxx"   # CHANGE THIS (Gmail App Password)
+SENDER_EMAIL = "misterhoye10@gmail.com"
+APP_PASSWORD = "cplm ofts moox fmjd"
 
 # Database setup
 def init_db():
