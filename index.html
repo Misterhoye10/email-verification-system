@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button-group button {
+            flex: 1;
+        }
+
+        .resend-btn {
+            background: #f0f0f0;
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .resend-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: currentColor;
+            border-radius: 50%;
+            animation: blink 1.4s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        .timer {
+            color: #667eea;
+            font-weight: 600;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .code-info {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .server-status {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            color: #999;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔐 Email Verification</h1>
+    <p class="subtitle">Secure verification in seconds</p>
+
+    <!-- Step 1: Enter Email -->
+    <div id="step1" class="step active">
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="example@gmail.com" />
+        </div>
+        <button onclick="sendCode()">Send Verification Code</button>
+        <div id="message1" class="message"></div>
+        <div class="code-info">
+            💡 <strong>For Testing:</strong> Use a real email address you have access to. The code will be sent there!
+        </div>
+    </div>
+
+    <!-- Step 2: Enter Code -->
+    <div id="step2" class="step">
+        <div class="form-group">
+            <label for="code">Verification Code</label>
+            <input type="text" id="code" placeholder="Enter 6-digit code" maxlength="6" />
+        </div>
+        <button onclick="verifyCode()">Verify Code</button>
+        <div class="button-group" style="margin-top: 10px;">
+            <button class="resend-btn" onclick="resendCode()">Resend Code</button>
+        </div>
+        <div id="message2" class="message"></div>
+        <div class="timer" id="timer"></div>
+    </div>
+
+    <!-- Step 3: Success -->
+    <div id="step3" class="step">
+        <div class="success-icon">✅</div>
+        <div class="message success">
+            <strong>Email Verified Successfully!</strong>
+            <p style="margin-top: 10px;">Your email has been verified and confirmed in the system.</p>
+        </div>
+        <button onclick="resetForm()">Verify Another Email</button>
+    </div>
+
+    <!-- Server Status -->
+    <div class="server-status">
+        <span class="status-dot"></span>
+        <span>Server: <strong>http://localhost:5000</strong></span>
+    </div>
+</div>
+
+<script>
+    const SERVER_URL = 'http://localhost:5000';
+    let expiryTime = null;
+
+    async function sendCode() {
+        const email = document.getElementById('email').value.trim();
+        
+        if (!email) {
+            showMessage('message1', '❌ Please enter an email address', 'error');
+            return;
+        }
+        
+        if (!email.includes('@')) {
+            showMessage('message1', '❌ Please enter a valid email address', 'error');
+            return;
+        }
+        
+        // Disable button
+        const btn = event.target;
+        btn.disabled = true;
+        btn.innerHTML = 'Sending<span class="loading"></span>';
+        
+        try {
+            const response = await fetch(`${SERVER_URL}/send-code`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                showMessage('message1', `✅ Code sent to ${email}`, 'success');
+                
+                // Store email globally
+                window.currentEmail = email;
+                
+                // Set expiry time (10 minutes)
+                expiryTime = Date.now() + (10 * 60 * 1000);
+                
+                // Show Step 2
+                document.getElementById('step1').classList.remove('active');
+                document.getElementById('step2').classList.add('active');
+                
+                // Start timer
+                startTimer();
+                
+                // For testing: Show code in info message
+                showMessage('message2', `📝 <strong>Testing:</strong> Code is ${data.code} (shown for development only)`, 'info');
+            } else {
+                showMessage('message1', `❌ ${data.error || 'Failed to send code'}`, 'error');
+            }
+        } catch (error) {
+            showMessage('message1', `❌ Error: ${error.message}`, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'Send Verification Code';
+        }
+    }
+    
+    async function verifyCode() {
+        const code = document.getElementById('code').value.trim();
+        const email = window.currentEmail;
+        
+        if (!code) {
+            showMessage('message2', '❌ Please enter the verification code', 'error');
+            return;
+        }
+        
+        if (code.length !== 6) {
+            showMessage('message2', '❌ Code must be 6 digits', 'error');
+            return;
+        }
+        
+        // Disable button
+        const btn = event.target;
+        btn.disabled = true;
+        btn.innerHTML = 'Verifying<span class="loading"></span>';
+        
+        try {
+            const response = await fetch(`${SERVER_URL}/verify-code`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, code })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                // Hide Step 2
+                document.getElementById('step2').classList.remove('active');
+                // Show Step 3
+                document.getElementById('step3').classList.add('active');
+                console.log('✅ Verification successful!');
+            } else {
+                showMessage('message2', `❌ ${data.error}`, 'error');
+            }
+        } catch (error) {
+            showMessage('message2', `❌ Error: ${error.message}`, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'Verify Code';
+        }
+    }
+    
+    async function resendCode() {
+        const email = window.currentEmail;
+        sendCode();
+    }
+    
+    function startTimer() {
+        setInterval(() => {
+            if (!expiryTime) return;
+            
+            const now = Date.now();
+            const remaining = expiryTime - now;
+            
+            if (remaining <= 0) {
+                document.getElementById('timer').textContent = '⏰ Code expired';
+                return;
+            }
+            
+            const minutes = Math.floor(remaining / 60000);
+            const seconds = Math.floor((remaining % 60000) / 1000);
+            document.getElementById('timer').textContent = `⏰ Expires in ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
+    }
+    
+    function showMessage(elementId, text, type) {
+        const element = document.getElementById(elementId);
+        element.textContent = text;
+        element.className = `message ${type}`;
+    }
+    
+    function resetForm() {
+        document.getElementById('email').value = '';
+        document.getElementById('code').value = '';
+        document.getElementById('step3').classList.remove('active');
+        document.getElementById('step1').classList.add('active');
+        document.getElementById('message1').innerHTML = '';
+        document.getElementById('message2').innerHTML = '';
+        document.getElementById('timer').innerHTML = '';
+        expiryTime = null;
+    }
+
+    // Test connection on load
+    window.addEventListener('load', async () => {
+        try {
+            const response = await fetch(`${SERVER_URL}/`);
+            if (response.ok) {
+                console.log('✅ Connected to server');
+            }
+        } catch (error) {
+            console.warn('⚠️ Cannot reach server. Make sure app.py is running on port 5000');
+        }
+    });
+</script>
+
+</body>
+</html>
