@@ -202,6 +202,17 @@
             border-radius: 50%;
             margin-right: 5px;
         }
+
+        .email-display {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #1976d2;
+            text-align: center;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
@@ -210,16 +221,15 @@
     <h1>🔐 Email Verification</h1>
     <p class="subtitle">Secure verification in seconds</p>
 
-    <!-- Step 1: Enter Email -->
+    <!-- Step 1: Pre-filled Email -->
     <div id="step1" class="step active">
-        <div class="form-group">
-            <label for="email">Email Address</label>
-            <input type="email" id="email" placeholder="example@gmail.com" />
+        <div class="email-display">
+            📧 Email: mistahoye@gmail.com
         </div>
         <button onclick="sendCode()">Send Verification Code</button>
         <div id="message1" class="message"></div>
         <div class="code-info">
-            💡 <strong>For Testing:</strong> Use a real email address you have access to. The code will be sent there!
+            💡 <strong>For Testing:</strong> A verification code will be sent to mistahoye@gmail.com. Check your inbox!
         </div>
     </div>
 
@@ -242,9 +252,9 @@
         <div class="success-icon">✅</div>
         <div class="message success">
             <strong>Email Verified Successfully!</strong>
-            <p style="margin-top: 10px;">Your email has been verified and confirmed in the system.</p>
+            <p style="margin-top: 10px;">mistahoye@gmail.com has been verified and confirmed in the system.</p>
         </div>
-        <button onclick="resetForm()">Verify Another Email</button>
+        <button onclick="resetForm()">Start Over</button>
     </div>
 
     <!-- Server Status -->
@@ -256,20 +266,11 @@
 
 <script>
     const SERVER_URL = 'http://localhost:5000';
+    const FIXED_EMAIL = 'mistahoye@gmail.com';
     let expiryTime = null;
 
     async function sendCode() {
-        const email = document.getElementById('email').value.trim();
-        
-        if (!email) {
-            showMessage('message1', '❌ Please enter an email address', 'error');
-            return;
-        }
-        
-        if (!email.includes('@')) {
-            showMessage('message1', '❌ Please enter a valid email address', 'error');
-            return;
-        }
+        const email = FIXED_EMAIL;
         
         // Disable button
         const btn = event.target;
@@ -389,7 +390,6 @@
     }
     
     function resetForm() {
-        document.getElementById('email').value = '';
         document.getElementById('code').value = '';
         document.getElementById('step3').classList.remove('active');
         document.getElementById('step1').classList.add('active');
