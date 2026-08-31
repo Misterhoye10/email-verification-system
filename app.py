@@ -8,7 +8,16 @@ from datetime import datetime, timedelta
 import os
 
 app = Flask(__name__)
-CORS(app)  # Allow requests from frontend
+
+# CORS Configuration - Allow requests from hackathon domain
+CORS(app, origins=[
+    "http://localhost:5000",
+    "http://localhost:3000",
+    "http://localhost",
+    "http://127.0.0.1:5000",
+    "https://hack-ai-thon.10alyticsbusiness.ca",
+    "https://hack-ai-thon.10alyticsbusiness.ca/vote"
+])
 
 # Gmail Configuration
 SENDER_EMAIL = "misterhoye10@gmail.com"
@@ -93,7 +102,7 @@ def send_verification():
     """
     Endpoint: Send verification code to email
     Request: POST /send-code with {"email": "hoye@gmail.com"}
-    Response: {"success": true, "message": "Code sent to hoye@gmail.com"}
+    Response: {"success": true, "message": "Code sent to hoye@gmail.com", "code": "543210"}
     """
     try:
         data = request.json
@@ -120,7 +129,7 @@ def send_verification():
         return jsonify({
             'success': True,
             'message': f'Code sent to {email}',
-            'code': code  # For testing only! Remove in production
+            'code': code  # For testing/hackathon integration - shows code on UI
         }), 200
     
     except Exception as e:
