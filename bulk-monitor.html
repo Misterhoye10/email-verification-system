@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Verification Monitor - 100 Emails Live Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .dashboard {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .refresh-btn {
+            background: #10b981;
+        }
+
+        .auto-refresh {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f0f0f0;
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+
+        .auto-refresh input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .auto-refresh label {
+            cursor: pointer;
+            margin: 0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            color: #999;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #333;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .filter-group {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group label {
+            display: inline-block;
+            margin-right: 15px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f9f9f9;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .code-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+
+        .code-badge.empty {
+            background: #f0f0f0;
+            color: #999;
+            font-size: 12px;
+            letter-spacing: normal;
+        }
+
+        .verified-badge {
+            background: #d4edda;
+            color: #155724;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .pending-badge {
+            background: #fff3cd;
+            color: #856404;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .waiting-badge {
+            background: #f0f0f0;
+            color: #666;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .copy-btn {
+            background: #667eea;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .server-status {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 13px;
+            color: #666;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.offline {
+            background: #ef4444;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .live-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>📊 Bulk Verification Monitor</h1>
+        <p class="subtitle"><span class="live-indicator"></span>Live tracking of 100 test emails - See codes sent from hackathon site</p>
+    </div>
+
+    <div class="dashboard">
+        <div class="info-box">
+            <strong>⚡ How This Works:</strong>
+            1. Generate 100 test emails from <strong>email-generator.html</strong><br>
+            2. Share them with hackathon team<br>
+            3. They send codes to these emails<br>
+            4. This dashboard shows ALL codes in real-time!
+        </div>
+
+        <div class="controls">
+            <button class="refresh-btn" onclick="refreshCodes()">🔄 Refresh Now</button>
+            <div class="auto-refresh">
+                <input type="checkbox" id="autoRefresh" checked onchange="toggleAutoRefresh()">
+                <label for="autoRefresh">Auto-refresh (every 2 seconds)</label>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Codes Received</div>
+                <div class="stat-value" id="codesCount">0</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                </div>
+                <div style="font-size: 12px; color: #999; margin-top: 5px;">Out of 100</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Verified</div>
+                <div class="stat-value" id="verifiedCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pending</div>
+                <div class="stat-value" id="pendingCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Waiting</div>
+                <div class="stat-value" id="waitingCount">100</div>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label for="filterStatus">Filter by Status:</label>
+            <select id="filterStatus" onchange="applyFilter()">
+                <option value="all">All</option>
+                <option value="waiting">Waiting for Code</option>
+                <option value="pending">Pending Verification</option>
+                <option value="verified">Verified</option>
+            </select>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>📧 Email</th>
+                        <th>🔐 Code</th>
+                        <th>✅ Status</th>
+                        <th>⏰ Sent At</th>
+                        <th>⚡ Action</th>
+                    </tr>
+                </thead>
+                <tbody id="codesTable">
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: #999;">
+                            Loading...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="server-status">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Checking server...</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SERVER_URL = 'http://localhost:5000';
+    let autoRefreshEnabled = true;
+    let refreshInterval = null;
+    let allCodes = [];
+
+    // Test emails pool - these are typical test domain emails
+    const testEmailDomains = ['@test.dev'];
+
+    window.addEventListener('load', () => {
+        refreshCodes();
+        checkServerStatus();
+        startAutoRefresh();
+        setInterval(checkServerStatus, 5000);
+    });
+
+    async function checkServerStatus() {
+        try {
+            const response = await fetch(`${SERVER_URL}/`);
+            if (response.ok) {
+                document.getElementById('statusDot').className = 'status-dot';
+                document.getElementById('statusText').textContent = '✅ Server Connected (http://localhost:5000)';
+            }
+        } catch (error) {
+            document.getElementById('statusDot').className = 'status-dot offline';
+            document.getElementById('statusText').textContent = '❌ Server Offline - Run: python app.py';
+        }
+    }
+
+    async function refreshCodes() {
+        try {
+            const response = await fetch(`${SERVER_URL}/all-codes`);
+            const data = await response.json();
+
+            if (response.ok) {
+                allCodes = data.codes || [];
+                filterCodesForTestEmails();
+                updateStats();
+                displayCodes();
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    function filterCodesForTestEmails() {
+        // Filter to show only test emails
+        allCodes = allCodes.filter(code => 
+            testEmailDomains.some(domain => code.email.includes(domain))
+        );
+    }
+
+    function updateStats() {
+        const totalCodes = allCodes.length;
+        const verifiedCodes = allCodes.filter(c => c.verified).length;
+        const pendingCodes = allCodes.filter(c => !c.verified && c.code).length;
+        const waitingCodes = 100 - totalCodes;
+
+        document.getElementById('codesCount').textContent = totalCodes;
+        document.getElementById('verifiedCount').textContent = verifiedCodes;
+        document.getElementById('pendingCount').textContent = pendingCodes;
+        document.getElementById('waitingCount').textContent = waitingCodes;
+
+        // Update progress bar
+        const percentage = (totalCodes / 100) * 100;
+        document.getElementById('progressFill').style.width = percentage + '%';
+    }
+
+    function displayCodes() {
+        const table = document.getElementById('codesTable');
+        const filterValue = document.getElementById('filterStatus').value;
+
+        let filtered = allCodes;
+
+        if (filterValue === 'waiting') {
+            filtered = [];
+        } else if (filterValue === 'pending') {
+            filtered = allCodes.filter(c => !c.verified && c.code);
+        } else if (filterValue === 'verified') {
+            filtered = allCodes.filter(c => c.verified);
+        }
+
+        if (filtered.length === 0 && filterValue !== 'all') {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 40px; color: #999;">
+                        No codes in this category
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        if (allCodes.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">⏳</div>
+                            <p>Waiting for codes...</p>
+                            <p style="font-size: 12px; margin-top: 10px;">Codes will appear here as hackathon site sends them</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        table.innerHTML = filtered
+            .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+            .map((code, index) => {
+                const createdAt = new Date(code.created_at);
+                const timeString = createdAt.toLocaleString();
+                
+                let statusBadge = '<span class="waiting-badge">⏳ Waiting</span>';
+                let codeDisplay = '<span class="code-badge empty">-</span>';
+                
+                if (code.code) {
+                    codeDisplay = `<span class="code-badge">${code.code}</span>`;
+                    statusBadge = code.verified 
+                        ? '<span class="verified-badge">✅ Verified</span>'
+                        : '<span class="pending-badge">⏳ Pending</span>';
+                }
+                
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${code.email}</strong></td>
+                        <td>${codeDisplay}${code.code ? `<button class="copy-btn" onclick="copyCode('${code.code}')">Copy</button>` : ''}</td>
+                        <td>${statusBadge}</td>
+                        <td>${code.code ? timeString : '-'}</td>
+                        <td>${code.verified ? '✓ Done' : (code.code ? '⌛ Waiting' : '⏳ Not Sent')}</td>
+                    </tr>
+                `;
+            })
+            .join('');
+    }
+
+    function applyFilter() {
+        displayCodes();
+    }
+
+    function toggleAutoRefresh() {
+        autoRefreshEnabled = document.getElementById('autoRefresh').checked;
+        if (autoRefreshEnabled) {
+            startAutoRefresh();
+        } else {
+            stopAutoRefresh();
+        }
+    }
+
+    function startAutoRefresh() {
+        if (refreshInterval) clearInterval(refreshInterval);
+        refreshInterval = setInterval(() => {
+            if (autoRefreshEnabled) {
+                refreshCodes();
+            }
+        }, 2000);
+    }
+
+    function stopAutoRefresh() {
+        if (refreshInterval) {
+            clearInterval(refreshInterval);
+        }
+    }
+
+    function copyCode(code) {
+        navigator.clipboard.writeText(code);
+        alert(`✅ Code ${code} copied to clipboard!`);
+    }
+</script>
+
+</body>
+</html>
