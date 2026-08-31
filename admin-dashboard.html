@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Email Verification Codes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .dashboard {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .refresh-btn {
+            background: #10b981;
+        }
+
+        .clear-btn {
+            background: #ef4444;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            color: #999;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #333;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f9f9f9;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .code-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+
+        .verified-badge {
+            background: #d4edda;
+            color: #155724;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .pending-badge {
+            background: #fff3cd;
+            color: #856404;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .server-status {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 13px;
+            color: #666;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.offline {
+            background: #ef4444;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .copy-btn {
+            background: #667eea;
+            padding: 4px 8px;
+            font-size: 12px;
+            margin-left: 5px;
+            cursor: pointer;
+        }
+
+        .auto-refresh {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f0f0f0;
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+
+        .auto-refresh input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .auto-refresh label {
+            cursor: pointer;
+            margin: 0;
+            font-size: 14px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>📊 Admin Dashboard</h1>
+        <p class="subtitle">👀 See all verification codes sent in real-time</p>
+    </div>
+
+    <div class="dashboard">
+        <div class="controls">
+            <button class="refresh-btn" onclick="refreshCodes()">🔄 Refresh Now</button>
+            <button class="clear-btn" onclick="clearAllCodes()">🗑️ Clear All</button>
+            
+            <div class="auto-refresh">
+                <input type="checkbox" id="autoRefresh" checked onchange="toggleAutoRefresh()">
+                <label for="autoRefresh">Auto-refresh (every 2 seconds)</label>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Total Codes Sent</div>
+                <div class="stat-value" id="totalCodes">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Verified</div>
+                <div class="stat-value" id="verifiedCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pending</div>
+                <div class="stat-value" id="pendingCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Unique Emails</div>
+                <div class="stat-value" id="uniqueEmails">0</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>📧 Email</th>
+                        <th>🔐 Code</th>
+                        <th>⏰ Sent At</th>
+                        <th>✅ Status</th>
+                        <th>⏳ Action</th>
+                    </tr>
+                </thead>
+                <tbody id="codesTable">
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 40px; color: #999;">
+                            Loading codes...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="server-status">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Checking server...</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SERVER_URL = 'http://localhost:5000';
+    let autoRefreshEnabled = true;
+    let refreshInterval = null;
+
+    // Load codes on page load
+    window.addEventListener('load', () => {
+        refreshCodes();
+        checkServerStatus();
+        startAutoRefresh();
+        setInterval(checkServerStatus, 5000);
+    });
+
+    async function checkServerStatus() {
+        try {
+            const response = await fetch(`${SERVER_URL}/`);
+            if (response.ok) {
+                document.getElementById('statusDot').className = 'status-dot';
+                document.getElementById('statusText').textContent = '✅ Server Connected (http://localhost:5000)';
+            }
+        } catch (error) {
+            document.getElementById('statusDot').className = 'status-dot offline';
+            document.getElementById('statusText').textContent = '❌ Server Offline - Run: python app.py';
+        }
+    }
+
+    async function refreshCodes() {
+        try {
+            const response = await fetch(`${SERVER_URL}/all-codes`);
+            const data = await response.json();
+
+            if (response.ok) {
+                displayCodes(data.codes);
+                updateStats(data.codes);
+            } else {
+                showError('Failed to fetch codes');
+            }
+        } catch (error) {
+            showError('Cannot connect to server. Make sure app.py is running!');
+        }
+    }
+
+    function displayCodes(codes) {
+        const table = document.getElementById('codesTable');
+
+        if (!codes || codes.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <p>No codes sent yet</p>
+                            <p style="font-size: 12px; margin-top: 10px;">Codes will appear here when users send verification requests</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        table.innerHTML = codes
+            .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+            .map((code, index) => {
+                const createdAt = new Date(code.created_at);
+                const timeString = createdAt.toLocaleString();
+                const statusBadge = code.verified 
+                    ? '<span class="verified-badge">✅ Verified</span>'
+                    : '<span class="pending-badge">⏳ Pending</span>';
+                
+                return `
+                    <tr>
+                        <td><strong>${code.email}</strong></td>
+                        <td>
+                            <span class="code-badge">${code.code}</span>
+                            <button class="copy-btn" onclick="copyCode('${code.code}')">Copy</button>
+                        </td>
+                        <td>${timeString}</td>
+                        <td>${statusBadge}</td>
+                        <td>${code.verified ? '✓ Done' : '⌛ Waiting...'}</td>
+                    </tr>
+                `;
+            })
+            .join('');
+    }
+
+    function updateStats(codes) {
+        const totalCodes = codes.length;
+        const verifiedCodes = codes.filter(c => c.verified).length;
+        const pendingCodes = totalCodes - verifiedCodes;
+        const uniqueEmails = new Set(codes.map(c => c.email)).size;
+
+        document.getElementById('totalCodes').textContent = totalCodes;
+        document.getElementById('verifiedCount').textContent = verifiedCodes;
+        document.getElementById('pendingCount').textContent = pendingCodes;
+        document.getElementById('uniqueEmails').textContent = uniqueEmails;
+    }
+
+    function toggleAutoRefresh() {
+        autoRefreshEnabled = document.getElementById('autoRefresh').checked;
+        if (autoRefreshEnabled) {
+            startAutoRefresh();
+        } else {
+            stopAutoRefresh();
+        }
+    }
+
+    function startAutoRefresh() {
+        if (refreshInterval) clearInterval(refreshInterval);
+        refreshInterval = setInterval(() => {
+            if (autoRefreshEnabled) {
+                refreshCodes();
+            }
+        }, 2000); // Refresh every 2 seconds
+    }
+
+    function stopAutoRefresh() {
+        if (refreshInterval) {
+            clearInterval(refreshInterval);
+        }
+    }
+
+    function copyCode(code) {
+        navigator.clipboard.writeText(code);
+        alert(`✅ Code ${code} copied to clipboard!`);
+    }
+
+    async function clearAllCodes() {
+        if (!confirm('⚠️ Are you sure you want to clear ALL codes? This cannot be undone!')) {
+            return;
+        }
+
+        // Since we don't have a delete endpoint, show a message
+        alert('To clear codes, you can:\n1. Delete the verification.db file\n2. Restart the app.py server\n\nThis will reset the database.');
+    }
+
+    function showError(message) {
+        const table = document.getElementById('codesTable');
+        table.innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 40px; color: #ef4444;">
+                    ❌ ${message}
+                </td>
+            </tr>
+        `;
+    }
+</script>
+
+</body>
+</html>
