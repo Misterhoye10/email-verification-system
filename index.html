@@ -92,6 +92,11 @@
             transform: translateY(0);
         }
 
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .button-group {
             display: flex;
             gap: 10px;
@@ -117,6 +122,7 @@
             border-radius: 5px;
             font-size: 14px;
             display: none;
+            word-wrap: break-word;
         }
 
         .success {
@@ -147,6 +153,7 @@
             background: currentColor;
             border-radius: 50%;
             animation: blink 1.4s infinite;
+            margin-left: 5px;
         }
 
         @keyframes blink {
@@ -203,15 +210,21 @@
             margin-right: 5px;
         }
 
-        .email-display {
+        .status-dot.offline {
+            background: #ef4444;
+        }
+
+        .code-display {
             background: #e3f2fd;
             padding: 15px;
             border-radius: 5px;
-            margin-bottom: 20px;
-            font-size: 14px;
+            margin-top: 15px;
+            font-size: 18px;
             color: #1976d2;
             text-align: center;
-            font-weight: 600;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
         }
     </style>
 </head>
@@ -219,22 +232,25 @@
 
 <div class="container">
     <h1>🔐 Email Verification</h1>
-    <p class="subtitle">Secure verification in seconds</p>
+    <p class="subtitle">Enter any email and get a verification code</p>
 
-    <!-- Step 1: Pre-filled Email -->
+    <!-- Step 1: Enter Email -->
     <div id="step1" class="step active">
-        <div class="email-display">
-            📧 Email: mistahoye@gmail.com
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="example@gmail.com" />
         </div>
         <button onclick="sendCode()">Send Verification Code</button>
         <div id="message1" class="message"></div>
         <div class="code-info">
-            💡 <strong>For Testing:</strong> A verification code will be sent to mistahoye@gmail.com. Check your inbox!
+            💡 <strong>For Testing:</strong> Enter any email. A verification code will be sent there. You'll see it here too!
         </div>
     </div>
 
-    <!-- Step 2: Enter Code -->
+    <!-- Step 2: Enter Code & Display It -->
     <div id="step2" class="step">
+        <div class="code-display" id="codeDisplay" style="display:none;"></div>
+        
         <div class="form-group">
             <label for="code">Verification Code</label>
             <input type="text" id="code" placeholder="Enter 6-digit code" maxlength="6" />
@@ -252,25 +268,54 @@
         <div class="success-icon">✅</div>
         <div class="message success">
             <strong>Email Verified Successfully!</strong>
-            <p style="margin-top: 10px;">mistahoye@gmail.com has been verified and confirmed in the system.</p>
+            <p style="margin-top: 10px;">The email has been verified and confirmed in the system.</p>
         </div>
-        <button onclick="resetForm()">Start Over</button>
+        <button onclick="resetForm()">Verify Another Email</button>
     </div>
 
     <!-- Server Status -->
     <div class="server-status">
-        <span class="status-dot"></span>
-        <span>Server: <strong>http://localhost:5000</strong></span>
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Checking server...</span>
     </div>
 </div>
 
 <script>
     const SERVER_URL = 'http://localhost:5000';
-    const FIXED_EMAIL = 'mistahoye@gmail.com';
     let expiryTime = null;
+    let currentCode = null;
+
+    // Check server connection on load
+    window.addEventListener('load', async () => {
+        checkServerStatus();
+        setInterval(checkServerStatus, 5000); // Check every 5 seconds
+    });
+
+    async function checkServerStatus() {
+        try {
+            const response = await fetch(`${SERVER_URL}/`, { timeout: 5000 });
+            if (response.ok) {
+                document.getElementById('statusDot').className = 'status-dot';
+                document.getElementById('statusText').textContent = '✅ Server: http://localhost:5000 (Connected)';
+            }
+        } catch (error) {
+            document.getElementById('statusDot').className = 'status-dot offline';
+            document.getElementById('statusText').textContent = '❌ Server: Offline (Run: python app.py)';
+        }
+    }
 
     async function sendCode() {
-        const email = FIXED_EMAIL;
+        const email = document.getElementById('email').value.trim();
+        
+        if (!email) {
+            showMessage('message1', '❌ Please enter an email address', 'error');
+            return;
+        }
+        
+        if (!email.includes('@')) {
+            showMessage('message1', '❌ Please enter a valid email address', 'error');
+            return;
+        }
         
         // Disable button
         const btn = event.target;
@@ -289,8 +334,9 @@
             if (response.ok) {
                 showMessage('message1', `✅ Code sent to ${email}`, 'success');
                 
-                // Store email globally
+                // Store email and code globally
                 window.currentEmail = email;
+                currentCode = data.code;
                 
                 // Set expiry time (10 minutes)
                 expiryTime = Date.now() + (10 * 60 * 1000);
@@ -299,16 +345,20 @@
                 document.getElementById('step1').classList.remove('active');
                 document.getElementById('step2').classList.add('active');
                 
+                // Display code for user to see
+                document.getElementById('codeDisplay').textContent = data.code;
+                document.getElementById('codeDisplay').style.display = 'block';
+                
                 // Start timer
                 startTimer();
                 
-                // For testing: Show code in info message
-                showMessage('message2', `📝 <strong>Testing:</strong> Code is ${data.code} (shown for development only)`, 'info');
+                // Show info message
+                showMessage('message2', `📝 <strong>Your Code:</strong> ${data.code} (Check your email too!)`, 'info');
             } else {
                 showMessage('message1', `❌ ${data.error || 'Failed to send code'}`, 'error');
             }
         } catch (error) {
-            showMessage('message1', `❌ Error: ${error.message}`, 'error');
+            showMessage('message1', `❌ Error: ${error.message}. Make sure the server is running!`, 'error');
         } finally {
             btn.disabled = false;
             btn.innerHTML = 'Send Verification Code';
@@ -362,7 +412,35 @@
     
     async function resendCode() {
         const email = window.currentEmail;
-        sendCode();
+        const btn = event.target;
+        btn.disabled = true;
+        btn.innerHTML = 'Resending<span class="loading"></span>';
+        
+        try {
+            const response = await fetch(`${SERVER_URL}/send-code`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                currentCode = data.code;
+                expiryTime = Date.now() + (10 * 60 * 1000);
+                
+                document.getElementById('codeDisplay').textContent = data.code;
+                showMessage('message2', `📝 <strong>New Code:</strong> ${data.code} (Resent to ${email})`, 'info');
+                startTimer();
+            } else {
+                showMessage('message2', `❌ ${data.error || 'Failed to resend code'}`, 'error');
+            }
+        } catch (error) {
+            showMessage('message2', `❌ Error: ${error.message}`, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'Resend Code';
+        }
     }
     
     function startTimer() {
@@ -385,31 +463,22 @@
     
     function showMessage(elementId, text, type) {
         const element = document.getElementById(elementId);
-        element.textContent = text;
+        element.innerHTML = text;
         element.className = `message ${type}`;
     }
     
     function resetForm() {
+        document.getElementById('email').value = '';
         document.getElementById('code').value = '';
         document.getElementById('step3').classList.remove('active');
         document.getElementById('step1').classList.add('active');
         document.getElementById('message1').innerHTML = '';
         document.getElementById('message2').innerHTML = '';
         document.getElementById('timer').innerHTML = '';
+        document.getElementById('codeDisplay').style.display = 'none';
         expiryTime = null;
+        currentCode = null;
     }
-
-    // Test connection on load
-    window.addEventListener('load', async () => {
-        try {
-            const response = await fetch(`${SERVER_URL}/`);
-            if (response.ok) {
-                console.log('✅ Connected to server');
-            }
-        } catch (error) {
-            console.warn('⚠️ Cannot reach server. Make sure app.py is running on port 5000');
-        }
-    });
 </script>
 
 </body>
