@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Email Generator - Test Emails</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .copy-btn {
+            background: #10b981;
+        }
+
+        .download-btn {
+            background: #f59e0b;
+        }
+
+        .clear-btn {
+            background: #ef4444;
+        }
+
+        .stats {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+        }
+
+        .stats strong {
+            color: #667eea;
+            font-size: 20px;
+        }
+
+        .email-list {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px dashed #e0e0e0;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .email-item {
+            background: white;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .email-item strong {
+            color: #333;
+            word-break: break-all;
+            flex: 1;
+        }
+
+        .email-item .copy-mini {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+            white-space: nowrap;
+        }
+
+        .email-item .copy-mini:hover {
+            background: #5568d3;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: currentColor;
+            border-radius: 50%;
+            animation: blink 1.4s infinite;
+            margin-left: 5px;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        h2 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 10px;
+            margin-top: 20px;
+        }
+
+        .name-examples {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .name-examples strong {
+            display: block;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .name-examples p {
+            margin: 4px 0;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>👥 Fake Email Generator</h1>
+    <p class="subtitle">Generate 100 realistic test emails for hackathon testing</p>
+
+    <div class="info-box">
+        <strong>⚡ How This Works:</strong>
+        Generate 100 realistic emails with real names. Share these with hackathon team. When they send verification codes to these emails, your Admin Dashboard will show ALL of them in real-time!
+    </div>
+
+    <div class="name-examples">
+        <strong>📧 Generated Emails Look Like:</strong>
+        <p>✅ john.smith@test.dev</p>
+        <p>✅ sarah.johnson@test.dev</p>
+        <p>✅ michael.brown@test.dev</p>
+        <p>✅ emily.davis@test.dev</p>
+        <p>... (100 realistic emails with real names)</p>
+    </div>
+
+    <div class="success-message" id="successMessage">✅ Copied to clipboard!</div>
+
+    <div class="controls">
+        <button onclick="generateEmails()">🎯 Generate 100 Emails</button>
+        <button class="download-btn" onclick="downloadEmails()">📥 Download CSV</button>
+        <button class="copy-btn" onclick="copyAllEmails()">📋 Copy All</button>
+        <button class="clear-btn" onclick="clearEmails()">🗑️ Clear</button>
+    </div>
+
+    <div class="stats">
+        <p>Generated: <strong id="count">0</strong> emails</p>
+    </div>
+
+    <div class="email-list" id="emailList">
+        <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <p>No emails generated yet</p>
+            <p style="font-size: 12px; margin-top: 10px;">Click "Generate 100 Emails" to start</p>
+        </div>
+    </div>
+
+    <h2>📝 Next Steps:</h2>
+    <div style="background: #f0f0f0; padding: 15px; border-radius: 5px; font-size: 13px; color: #666; line-height: 1.6;">
+        1. Click <strong>"Generate 100 Emails"</strong><br>
+        2. Click <strong>"Copy All"</strong> to copy all emails<br>
+        3. Share these emails with hackathon team<br>
+        4. They use these emails in their system<br>
+        5. Codes sent to these emails appear in your <strong>Admin Dashboard</strong><br>
+        6. You verify any email + code on hackathon site<br>
+        7. Vote! 🗳️
+    </div>
+</div>
+
+<script>
+    // Real first and last names
+    const firstNames = [
+        'John', 'Sarah', 'Michael', 'Emily', 'David', 'Jessica', 'James', 'Anna', 'Robert', 'Emma',
+        'William', 'Olivia', 'Richard', 'Sophia', 'Joseph', 'Isabella', 'Charles', 'Ava', 'Thomas', 'Mia',
+        'Christopher', 'Charlotte', 'Daniel', 'Amelia', 'Matthew', 'Harper', 'Anthony', 'Evelyn', 'Mark', 'Abigail',
+        'Donald', 'Ella', 'Steven', 'Madison', 'Paul', 'Chloe', 'Andrew', 'Lily', 'Joshua', 'Lily',
+        'Kenneth', 'Scarlett', 'Kevin', 'Grace', 'Brian', 'Layla', 'George', 'Riley', 'Edward', 'Zoey',
+        'Ronald', 'Nora', 'Timothy', 'Lillian', 'Jason', 'Emily', 'Jeffrey', 'Audrey', 'Ryan', 'Victoria',
+        'Jacob', 'Luna', 'Gary', 'Hannah', 'Nicholas', 'Bella', 'Eric', 'Alexa', 'Jonathan', 'Stella',
+        'Stephen', 'Ivy', 'Larry', 'Violet', 'Justin', 'Lucy', 'Scott', 'Paisley', 'Brandon', 'Savannah',
+        'Benjamin', 'Camila', 'Samuel', 'Leah', 'Raymond', 'Eleanor', 'Patrick', 'Genesis', 'Jack', 'Sofia'
+    ];
+
+    const lastNames = [
+        'Smith', 'Johnson', 'Brown', 'Davis', 'Miller', 'Wilson', 'Moore', 'Taylor', 'Anderson', 'Thomas',
+        'Jackson', 'White', 'Harris', 'Martin', 'Thompson', 'Garcia', 'Martinez', 'Robinson', 'Clark', 'Rodriguez',
+        'Lewis', 'Lee', 'Walker', 'Hall', 'Allen', 'Young', 'King', 'Wright', 'Scott', 'Torres',
+        'Peterson', 'Green', 'Phillips', 'Campbell', 'Parker', 'Evans', 'Edwards', 'Collins', 'Reeves', 'Stewart',
+        'Morris', 'Rogers', 'Morgan', 'Peterson', 'Cooper', 'Reed', 'Bell', 'Gomez', 'Murray', 'Freeman',
+        'Wells', 'Webb', 'Simpson', 'Stevens', 'Tucker', 'Porter', 'Hunter', 'Hicks', 'Crawford', 'Henry',
+        'Boyd', 'Mason', 'Moreno', 'Kennedy', 'Warren', 'Dixon', 'Ramos', 'Reeves', 'Burns', 'Gordon',
+        'Shaw', 'Holmes', 'Rice', 'Robertson', 'Hunt', 'Black', 'Daniels', 'Palmer', 'Mills', 'Nichols',
+        'Grant', 'Knight', 'Ferguson', 'Stone', 'Hawkins', 'Duran', 'Perkins', 'Hudson', 'Spencer', 'Gardner'
+    ];
+
+    let generatedEmails = [];
+
+    function generateEmails() {
+        generatedEmails = [];
+        
+        // Generate 100 unique emails
+        for (let i = 0; i < 100; i++) {
+            const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+            const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+            
+            // Create realistic email variations
+            const variation = Math.floor(Math.random() * 4);
+            let email = '';
+            
+            switch(variation) {
+                case 0:
+                    email = `${firstName.toLowerCase()}.${lastName.toLowerCase()}@test.dev`;
+                    break;
+                case 1:
+                    email = `${firstName.toLowerCase()}${lastName.toLowerCase()}${i}@test.dev`;
+                    break;
+                case 2:
+                    email = `${firstName.charAt(0).toLowerCase()}${lastName.toLowerCase()}${i}@test.dev`;
+                    break;
+                case 3:
+                    email = `${firstName.toLowerCase()}_${lastName.toLowerCase()}${i}@test.dev`;
+                    break;
+            }
+            
+            // Avoid duplicates
+            if (!generatedEmails.includes(email)) {
+                generatedEmails.push(email);
+            }
+        }
+
+        // If we somehow got fewer than 100, fill the gap
+        while (generatedEmails.length < 100) {
+            const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+            const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+            const email = `${firstName.toLowerCase()}.${lastName.toLowerCase()}${Date.now()}@test.dev`;
+            if (!generatedEmails.includes(email)) {
+                generatedEmails.push(email);
+            }
+        }
+
+        displayEmails();
+    }
+
+    function displayEmails() {
+        const emailList = document.getElementById('emailList');
+        const count = document.getElementById('count');
+
+        if (generatedEmails.length === 0) {
+            emailList.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <p>No emails generated yet</p>
+                </div>
+            `;
+            count.textContent = '0';
+            return;
+        }
+
+        emailList.innerHTML = generatedEmails
+            .map((email, index) => `
+                <div class="email-item">
+                    <strong>${index + 1}. ${email}</strong>
+                    <button class="copy-mini" onclick="copySingleEmail('${email}')">Copy</button>
+                </div>
+            `)
+            .join('');
+
+        count.textContent = generatedEmails.length;
+    }
+
+    function copyAllEmails() {
+        if (generatedEmails.length === 0) {
+            alert('Generate emails first!');
+            return;
+        }
+
+        const emailText = generatedEmails.join('\n');
+        navigator.clipboard.writeText(emailText);
+        
+        showSuccess();
+    }
+
+    function copySingleEmail(email) {
+        navigator.clipboard.writeText(email);
+        showSuccess();
+    }
+
+    function showSuccess() {
+        const msg = document.getElementById('successMessage');
+        msg.classList.add('show');
+        setTimeout(() => msg.classList.remove('show'), 2000);
+    }
+
+    function downloadEmails() {
+        if (generatedEmails.length === 0) {
+            alert('Generate emails first!');
+            return;
+        }
+
+        // Create CSV format
+        let csv = 'Email,Name,Generated_At\n';
+        const now = new Date().toLocaleString();
+        
+        generatedEmails.forEach((email, index) => {
+            csv += `"${email}","Test User ${index + 1}","${now}"\n`;
+        });
+
+        // Create blob and download
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hackathon_test_emails_${Date.now()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+
+        alert('✅ Downloaded as CSV!');
+    }
+
+    function clearEmails() {
+        if (confirm('Are you sure you want to clear all emails?')) {
+            generatedEmails = [];
+            displayEmails();
+        }
+    }
+</script>
+
+</body>
+</html>
