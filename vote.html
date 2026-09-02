@@ -364,7 +364,7 @@
 
 <script>
     // Update this to your hackathon server URL
-    const SERVER_URL = 'http://localhost:5000';
+    const SERVER_URL = window.location.origin.startsWith('http') ? window.location.origin : 'http://localhost:5000';
     let expiryTime = null;
     let currentCode = null;
 
