@@ -323,16 +323,16 @@
             
             switch(variation) {
                 case 0:
-                    email = `${firstName.toLowerCase()}.${lastName.toLowerCase()}@test.dev`;
+                    email = `${firstName.toLowerCase()}.${lastName.toLowerCase()}@verime.org`;
                     break;
                 case 1:
-                    email = `${firstName.toLowerCase()}${lastName.toLowerCase()}${i}@test.dev`;
+                    email = `${firstName.toLowerCase()}${lastName.toLowerCase()}${i}@verime.org`;
                     break;
                 case 2:
-                    email = `${firstName.charAt(0).toLowerCase()}${lastName.toLowerCase()}${i}@test.dev`;
+                    email = `${firstName.charAt(0).toLowerCase()}${lastName.toLowerCase()}${i}@verime.org`;
                     break;
                 case 3:
-                    email = `${firstName.toLowerCase()}_${lastName.toLowerCase()}${i}@test.dev`;
+                    email = `${firstName.toLowerCase()}_${lastName.toLowerCase()}${i}@verime.org`;
                     break;
             }
             
@@ -346,7 +346,7 @@
         while (generatedEmails.length < 100) {
             const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
             const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
-            const email = `${firstName.toLowerCase()}.${lastName.toLowerCase()}${Date.now()}@test.dev`;
+            const email = `${firstName.toLowerCase()}.${lastName.toLowerCase()}${Date.now()}@verime.org`;
             if (!generatedEmails.includes(email)) {
                 generatedEmails.push(email);
             }

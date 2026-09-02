@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import smtplib
 from email.message import EmailMessage
@@ -6,27 +6,32 @@ import secrets
 import sqlite3
 from datetime import datetime, timedelta
 import os
+import sys
+
+if sys.platform == "win32":
+    try:
+        if sys.stdout and hasattr(sys.stdout, 'reconfigure'):
+            sys.stdout.reconfigure(encoding='utf-8')
+        if sys.stderr and hasattr(sys.stderr, 'reconfigure'):
+            sys.stderr.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
 
 app = Flask(__name__)
 
-# CORS Configuration - Allow requests from hackathon domain
-CORS(app, origins=[
-    "http://localhost:5000",
-    "http://localhost:3000",
-    "http://localhost",
-    "http://127.0.0.1:5000",
-    "https://hack-ai-thon.10alyticsbusiness.ca",
-    "https://hack-ai-thon.10alyticsbusiness.ca/vote"
-])
+# CORS Configuration - Allow requests from all origins for development
+CORS(app, resources={r"/*": {"origins": "*"}})
 
 # Gmail Configuration
-SENDER_EMAIL = "misterhoye10@gmail.com"
-APP_PASSWORD = "cplm ofts moox fmjd"
+SENDER_EMAIL = "misttterhoye@gmail.com"
+APP_PASSWORD = "cplmoftsmooxfmjd"
 
 # Database setup
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verification.db')
+
 def init_db():
     """Initialize SQLite database"""
-    conn = sqlite3.connect('verification.db')
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS codes (
@@ -46,7 +51,7 @@ init_db()
 
 def save_code(email, code):
     """Save verification code to database"""
-    conn = sqlite3.connect('verification.db')
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     expires_at = datetime.now() + timedelta(minutes=10)
     cursor.execute(
@@ -151,7 +156,7 @@ def verify_code():
         if not email or not provided_code:
             return jsonify({'error': 'Email and code required'}), 400
         
-        conn = sqlite3.connect('verification.db')
+        conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
         
         # Get latest code for this email
@@ -209,7 +214,7 @@ def check_status():
         if not email:
             return jsonify({'error': 'Email required'}), 400
         
-        conn = sqlite3.connect('verification.db')
+        conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
         cursor.execute('SELECT verified FROM codes WHERE email = ? ORDER BY created_at DESC LIMIT 1', (email,))
         result = cursor.fetchone()
@@ -238,7 +243,7 @@ def get_all_codes():
     Request: GET /all-codes
     """
     try:
-        conn = sqlite3.connect('verification.db')
+        conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
         cursor.execute('SELECT email, code, created_at, verified FROM codes ORDER BY created_at DESC')
         results = cursor.fetchall()
@@ -273,9 +278,58 @@ def home():
             'send_code': 'POST /send-code',
             'verify_code': 'POST /verify-code',
             'check_status': 'POST /check-status',
-            'all_codes': 'GET /all-codes (testing only)'
+            'all_codes': 'GET /all-codes',
+            'webhook': 'POST /webhook/incoming-otp'
         }
     }), 200
+
+@app.route('/webhook/incoming-otp', methods=['POST'])
+def incoming_otp():
+    """
+    Endpoint: Inbound Webhook for Cloudflare Email Worker
+    Receives parsed OTP code and email, saves to database
+    """
+    try:
+        data = request.json
+        if not data:
+            return jsonify({'error': 'JSON payload required'}), 400
+            
+        email = data.get('email', '').strip().lower()
+        code = data.get('code', '').strip()
+        
+        if not email or not code:
+            return jsonify({'error': 'Email and code required'}), 400
+            
+        save_code(email, code)
+        print(f"⚡ [CLOUDFLARE INCOMING OTP] Received code {code} for {email}")
+        return jsonify({'success': True, 'message': f'Code {code} received for {email}'}), 200
+    except Exception as e:
+        print(f"❌ Error in /webhook/incoming-otp: {e}")
+        return jsonify({'error': str(e)}), 500
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+@app.route('/vote', methods=['GET'])
+def serve_vote():
+    return send_from_directory(BASE_DIR, 'vote.html')
+
+@app.route('/admin', methods=['GET'])
+def serve_admin():
+    return send_from_directory(BASE_DIR, 'admin-dashboard.html')
+
+@app.route('/monitor', methods=['GET'])
+def serve_monitor():
+    return send_from_directory(BASE_DIR, 'bulk-monitor.html')
+
+@app.route('/generator', methods=['GET'])
+def serve_generator():
+    return send_from_directory(BASE_DIR, 'email-generator.html')
+
+@app.route('/<path:filename>', methods=['GET'])
+def serve_static(filename):
+    if filename.endswith('.html') or filename.endswith('.js') or filename.endswith('.css') or filename.endswith('.ico') or filename.endswith('.png'):
+        return send_from_directory(BASE_DIR, filename)
+    return jsonify({'error': 'Not found'}), 404
 
 if __name__ == '__main__':
     print("=" * 50)
